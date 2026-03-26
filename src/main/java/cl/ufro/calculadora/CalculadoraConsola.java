@@ -12,23 +12,35 @@ public class CalculadoraConsola {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        mostrarBienvenida();
-        double primerNumero = leerNumero(scanner, "Ingrese el primer numero: ");
-        double segundoNumero = leerNumero(scanner, "Ingrese el segundo numero: ");
-        String operacion = leerOperacion(scanner);
-
-        if (esDivisionPorCero(operacion, segundoNumero)) {
-            System.out.println("No es posible dividir por cero.");
-            return;
+        try {
+            ejecutarCalculadora(scanner);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error de validacion: " + e.getMessage());
+        } catch (ArithmeticException e) {
+            System.out.println("Error aritmetico: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Ocurrio un error inesperado: " + e.getMessage());
+        } finally {
+            scanner.close();
         }
-
-        double resultado = calcularResultado(primerNumero, segundoNumero, operacion);
-        mostrarResultado(resultado);
     }
 
     private static void mostrarBienvenida() {
         System.out.println("Calculadora de consola");
         System.out.println("Seleccione una operacion basica entre dos numeros.");
+    }
+
+    private static void ejecutarCalculadora(Scanner scanner) {
+        mostrarBienvenida();
+        double primerNumero = leerNumero(scanner, "Ingrese el primer numero: ");
+        double segundoNumero = leerNumero(scanner, "Ingrese el segundo numero: ");
+        String operacion = leerOperacion(scanner);
+
+        validarOperacion(operacion);
+        validarDivision(operacion, segundoNumero);
+
+        double resultado = calcularResultado(primerNumero, segundoNumero, operacion);
+        mostrarResultado(resultado);
     }
 
     private static double leerNumero(Scanner scanner, String mensaje) {
@@ -45,16 +57,8 @@ public class CalculadoraConsola {
     }
 
     private static String leerOperacion(Scanner scanner) {
-        while (true) {
-            System.out.print("Ingrese la operacion (+, -, *, /): ");
-            String operacion = scanner.next().trim();
-
-            if (esOperacionValida(operacion)) {
-                return operacion;
-            }
-
-            System.out.println("La operacion ingresada no es valida.");
-        }
+        System.out.print("Ingrese la operacion (+, -, *, /): ");
+        return scanner.next().trim();
     }
 
     private static double calcularResultado(double primerNumero, double segundoNumero, String operacion) {
@@ -74,7 +78,7 @@ public class CalculadoraConsola {
             return primerNumero / segundoNumero;
         }
 
-        return 0;
+        throw new IllegalArgumentException("La operacion '" + operacion + "' no esta soportada.");
     }
 
     private static boolean esOperacionValida(String operacion) {
@@ -84,8 +88,16 @@ public class CalculadoraConsola {
                 || operacion.equals(DIVISION);
     }
 
-    private static boolean esDivisionPorCero(String operacion, double segundoNumero) {
-        return operacion.equals(DIVISION) && segundoNumero == 0;
+    private static void validarOperacion(String operacion) {
+        if (!esOperacionValida(operacion)) {
+            throw new IllegalArgumentException("Debe ingresar una operacion valida.");
+        }
+    }
+
+    private static void validarDivision(String operacion, double segundoNumero) {
+        if (operacion.equals(DIVISION) && segundoNumero == 0) {
+            throw new ArithmeticException("No es posible dividir por cero.");
+        }
     }
 
     private static void mostrarResultado(double resultado) {
