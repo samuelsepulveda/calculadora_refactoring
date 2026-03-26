@@ -61,7 +61,7 @@ public class CalculadoraConsola {
         return scanner.next().trim();
     }
 
-    private static double calcularResultado(double primerNumero, double segundoNumero, String operacion) {
+    static double calcularResultado(double primerNumero, double segundoNumero, String operacion) {
         if (operacion.equals(SUMA)) {
             return primerNumero + segundoNumero;
         }
@@ -81,20 +81,20 @@ public class CalculadoraConsola {
         throw new IllegalArgumentException("La operacion '" + operacion + "' no esta soportada.");
     }
 
-    private static boolean esOperacionValida(String operacion) {
+    static boolean esOperacionValida(String operacion) {
         return operacion.equals(SUMA)
                 || operacion.equals(RESTA)
                 || operacion.equals(MULTIPLICACION)
                 || operacion.equals(DIVISION);
     }
 
-    private static void validarOperacion(String operacion) {
+    static void validarOperacion(String operacion) {
         if (!esOperacionValida(operacion)) {
             throw new IllegalArgumentException("Debe ingresar una operacion valida.");
         }
     }
 
-    private static void validarDivision(String operacion, double segundoNumero) {
+    static void validarDivision(String operacion, double segundoNumero) {
         if (operacion.equals(DIVISION) && segundoNumero == 0) {
             throw new ArithmeticException("No es posible dividir por cero.");
         }
